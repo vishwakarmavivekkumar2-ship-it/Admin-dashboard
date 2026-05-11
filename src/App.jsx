@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-
 import {
   ThemeProvider,
   CssBaseline,
@@ -12,6 +11,7 @@ import {
   Routes,
   Route,
   Navigate,
+  useLocation,
 } from "react-router-dom";
 
 import Sidebar from "./components/Sidebar";
@@ -30,6 +30,69 @@ const ProtectedRoute = ({ children }) => {
   return isAuth ? children : <Navigate to="/login" />;
 };
 
+const AppContent = ({ mode, toggleTheme }) => {
+  const location = useLocation();
+
+  const isLoginPage = location.pathname === "/login";
+
+  return (
+    <Box sx={{ display: "flex" }}>
+      {/* Sidebar only after login */}
+      {!isLoginPage && <Sidebar />}
+
+      <Box
+        component="main"
+        sx={{
+          flexGrow: 1,
+          p: isLoginPage ? 0 : 3,
+          width: "100%",
+          minHeight: "100vh",
+          bgcolor: mode === "light" ? "#f4f6f8" : "#121212",
+        }}
+      >
+        {/* Topbar only after login */}
+        {!isLoginPage && (
+          <>
+            <Topbar toggleTheme={toggleTheme} />
+            <Toolbar />
+          </>
+        )}
+
+        <Routes>
+          <Route path="/login" element={<Login />} />
+
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/users"
+            element={
+              <ProtectedRoute>
+                <Users />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/settings"
+            element={
+              <ProtectedRoute>
+                <Settings />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </Box>
+    </Box>
+  );
+};
+
 function App() {
   const [mode, setMode] = useState("light");
 
@@ -44,60 +107,10 @@ function App() {
       <CssBaseline />
 
       <BrowserRouter>
-        <Box sx={{ display: "flex" }}>
-          {/* Sidebar */}
-          <Sidebar />
-
-          {/* Main Content */}
-          <Box
-            component="main"
-            sx={{
-              flexGrow: 1,
-              p: 3,
-              width: "100%",
-              minHeight: "100vh",
-              bgcolor:
-                mode === "light" ? "#f4f6f8" : "#121212",
-            }}
-          >
-            {/* Topbar */}
-            <Topbar toggleTheme={toggleTheme} />
-
-            <Toolbar />
-
-            {/* Routes */}
-            <Routes>
-              <Route path="/login" element={<Login />} />
-
-              <Route
-                path="/"
-                element={
-                  <ProtectedRoute>
-                    <Dashboard />
-                  </ProtectedRoute>
-                }
-              />
-
-              <Route
-                path="/users"
-                element={
-                  <ProtectedRoute>
-                    <Users />
-                  </ProtectedRoute>
-                }
-              />
-
-              <Route
-                path="/settings"
-                element={
-                  <ProtectedRoute>
-                    <Settings />
-                  </ProtectedRoute>
-                }
-              />
-            </Routes>
-          </Box>
-        </Box>
+        <AppContent
+          mode={mode}
+          toggleTheme={toggleTheme}
+        />
       </BrowserRouter>
     </ThemeProvider>
   );

@@ -1,22 +1,49 @@
 import { useState } from "react";
+
 import {
   Box,
-  Button,
   Paper,
-  TextField,
   Typography,
+  TextField,
+  Button,
+  IconButton,
+  InputAdornment,
 } from "@mui/material";
+
+import {
+  Visibility,
+  VisibilityOff,
+} from "@mui/icons-material";
+
 import { useNavigate } from "react-router-dom";
 
-const Login = () => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-
+function Login() {
   const navigate = useNavigate();
 
-  const handleLogin = () => {
-    if (email === "vivekvishwakarma@gmail.com" && password === "123654") {
+  const [showPassword, setShowPassword] =
+    useState(false);
+
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+  });
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+
+    if (
+      formData.email === "admin@gmail.com" &&
+      formData.password === "123456"
+    ) {
       localStorage.setItem("auth", "true");
+
       navigate("/");
     } else {
       alert("Invalid Credentials");
@@ -26,45 +53,103 @@ const Login = () => {
   return (
     <Box
       sx={{
+        minHeight: "100vh",
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        height: "100vh",
+        bgcolor: "#f4f6f8",
+        p: 2,
       }}
     >
-      <Paper sx={{ p: 4, width: 350 }}>
-        <Typography variant="h5" mb={2}>
-          Admin Login
+      <Paper
+        elevation={4}
+        sx={{
+          width: "100%",
+          maxWidth: "420px",
+          p: 4,
+          borderRadius: "16px",
+        }}
+      >
+        <Typography
+          variant="h3"
+          fontWeight="bold"
+          mb={4}
+          textAlign="center"
+        >
+          ADMIN LOGIN
         </Typography>
 
-        <TextField
-          fullWidth
-          label="Email"
-          margin="normal"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-
-        <TextField
-          fullWidth
-          label="Password"
-          type="password"
-          margin="normal"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-
-        <Button
-          fullWidth
-          variant="contained"
-          sx={{ mt: 2 }}
-          onClick={handleLogin}
+        <form
+          onSubmit={handleLogin}
+          autoComplete="off"
         >
-          Login
-        </Button>
+          {/* Email */}
+          <TextField
+            fullWidth
+            label="Email"
+            type="email"
+            name="email"
+            margin="normal"
+            value={formData.email}
+            onChange={handleChange}
+            required
+            autoComplete="off"
+          />
+
+          {/* Password */}
+          <TextField
+            fullWidth
+            label="Password"
+            name="password"
+            margin="normal"
+            value={formData.password}
+            onChange={handleChange}
+            required
+            autoComplete="new-password"
+            type={
+              showPassword ? "text" : "password"
+            }
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton
+                    onClick={() =>
+                      setShowPassword(
+                        !showPassword
+                      )
+                    }
+                    edge="end"
+                  >
+                    {showPassword ? (
+                      <VisibilityOff />
+                    ) : (
+                      <Visibility />
+                    )}
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
+          />
+
+          {/* Login Button */}
+          <Button
+            type="submit"
+            fullWidth
+            variant="contained"
+            sx={{
+              mt: 4,
+              py: 1.5,
+              borderRadius: "10px",
+              fontWeight: "bold",
+              fontSize: "16px",
+            }}
+          >
+            LOGIN
+          </Button>
+        </form>
       </Paper>
     </Box>
   );
-};
+}
 
 export default Login;
