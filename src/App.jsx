@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+
 import {
   ThemeProvider,
   CssBaseline,
@@ -7,7 +8,7 @@ import {
 } from "@mui/material";
 
 import {
-  BrowserRouter,
+  HashRouter,
   Routes,
   Route,
   Navigate,
@@ -37,7 +38,6 @@ const AppContent = ({ mode, toggleTheme }) => {
 
   return (
     <Box sx={{ display: "flex" }}>
-      {/* Sidebar only after login */}
       {!isLoginPage && <Sidebar />}
 
       <Box
@@ -50,7 +50,6 @@ const AppContent = ({ mode, toggleTheme }) => {
           bgcolor: mode === "light" ? "#f4f6f8" : "#121212",
         }}
       >
-        {/* Topbar only after login */}
         {!isLoginPage && (
           <>
             <Topbar toggleTheme={toggleTheme} />
@@ -99,19 +98,21 @@ function App() {
   const theme = useMemo(() => getTheme(mode), [mode]);
 
   const toggleTheme = () => {
-    setMode((prev) => (prev === "light" ? "dark" : "light"));
+    setMode((prev) =>
+      prev === "light" ? "dark" : "light"
+    );
   };
 
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
 
-      <BrowserRouter>
+      <HashRouter>
         <AppContent
           mode={mode}
           toggleTheme={toggleTheme}
         />
-      </BrowserRouter>
+      </HashRouter>
     </ThemeProvider>
   );
 }
